@@ -1,0 +1,30 @@
+{
+  "name": "Kristian Dupper Rechtsanwaltsgesellschaft",
+  "short_name": "Kristian Dupper",
+  "description": "Insolvenz, Sanierung & Verwertung — Fachanwaltliche Beratung in Berlin.",
+  "lang": "de-DE",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FDFBF7",
+  "theme_color": "#0B1F3F",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

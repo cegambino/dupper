@@ -1,0 +1,10 @@
+Titel: Vitra Medaslim
+Beschreibung:
+Hersteller: Vitra
+Modell: Medaslim
+Sitzfläche: Polster schwarz
+Rückenlehne: Mesh
+Armlehnen: Chrom
+Gestell: Chrom/Kunststoff
+
+Preis: 253,50 €

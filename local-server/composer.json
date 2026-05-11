@@ -1,0 +1,13 @@
+{
+  "name": "kristian-dupper/local-dev",
+  "description": "Lokale PHP-Entwicklung (Abhängigkeiten später hier ergänzen)",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.1"
+  },
+  "config": {
+    "vendor-dir": "vendor",
+    "sort-packages": true
+  }
+}

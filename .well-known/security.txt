@@ -1,0 +1,4 @@
+Contact: mailto:info@kristian-dupper.de
+Expires: 2027-05-11T00:00:00.000Z
+Preferred-Languages: de, en
+Canonical: https://kristian-dupper.de/.well-known/security.txt

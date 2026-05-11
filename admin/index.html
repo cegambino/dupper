@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kanzlei-CRM | Dashboard</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"DM Sans"', 'system-ui', 'sans-serif'] },
+          colors: { crm: { 950: '#0c1222', 900: '#111827', accent: '#2563eb' } },
+        },
+      },
+    };
+  </script>
+  <style>
+    details.collapsible-panel > summary { list-style: none; }
+    details.collapsible-panel > summary::-webkit-details-marker { display: none; }
+    details.collapsible-panel[open] .chev { transform: rotate(180deg); }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 font-sans text-slate-800 antialiased">
+  <!-- SVG sprite refs: use inline below -->
+  <div id="app-auth" class="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-4 py-12">
+    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-white/95 p-8 shadow-2xl shadow-slate-900/40 backdrop-blur">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-5">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white" aria-hidden="true">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" /></svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">Kanzlei-CRM</h1>
+          <p class="text-xs text-slate-500">Sichere Anmeldung</p>
+        </div>
+      </div>
+      <p id="auth-hint" class="mt-5 text-sm text-slate-600"></p>
+      <form id="form-setup" class="mt-4 hidden space-y-4">
+        <label class="block text-sm font-medium text-slate-700">Passwort festlegen (min. 8 Zeichen)</label>
+        <input type="password" id="setup-pass" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 outline-none ring-blue-500/20 focus:border-blue-500 focus:ring-4" autocomplete="new-password" />
+        <button type="submit" class="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-700">Speichern &amp; anmelden</button>
+      </form>
+      <form id="form-login" class="mt-4 hidden space-y-4">
+        <label class="block text-sm font-medium text-slate-700">Passwort</label>
+        <input type="password" id="login-pass" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 outline-none ring-blue-500/20 focus:border-blue-500 focus:ring-4" autocomplete="current-password" />
+        <button type="submit" class="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-700">Anmelden</button>
+      </form>
+      <p id="auth-err" class="mt-4 hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"></p>
+    </div>
+  </div>
+
+  <div id="app-main" class="hidden min-h-screen md:flex">
+    <!-- Sidebar -->
+    <aside class="hidden w-64 shrink-0 flex-col border-r border-slate-200/80 bg-slate-900 text-slate-300 md:flex">
+      <div class="border-b border-white/10 px-5 py-6">
+        <div class="flex items-center gap-3 text-white">
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/20 text-blue-400" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" /></svg>
+          </div>
+          <div>
+            <p class="text-sm font-bold tracking-tight text-white">Kanzlei-CRM</p>
+            <p class="text-xs text-slate-500">Anfragen &amp; Abrechnung</p>
+          </div>
+        </div>
+      </div>
+      <nav class="flex flex-1 flex-col gap-1 px-3 py-4">
+        <button type="button" data-tab="inquiries" class="tab-btn group flex items-center gap-3 rounded-lg bg-blue-600/15 px-3 py-2.5 text-left text-sm font-semibold text-white ring-1 ring-blue-500/30">
+          <svg class="h-5 w-5 shrink-0 text-blue-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091a.75.75 0 01-1.157.555L12 21.75l-5.113 3.934a.75.75 0 01-1.157-.555v-3.09c-.34-.02-.68-.046-1.02-.073-1.132-.093-1.98-.957-1.98-2.192V10.61c0-.97.616-1.812 1.5-2.097V6.75A2.25 2.25 0 014.5 4.5h15a2.25 2.25 0 012.25 2.25v1.761z" /></svg>
+          Pipeline / Anfragen
+        </button>
+        <button type="button" data-tab="settings" class="tab-btn flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-400 transition hover:bg-white/5 hover:text-white">
+          <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+          Einstellungen
+        </button>
+      </nav>
+      <div class="border-t border-white/10 p-3">
+        <button type="button" id="btn-logout" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-400 transition hover:bg-white/5 hover:text-white">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" /></svg>
+          Abmelden
+        </button>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- Mobile top nav -->
+      <header class="flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3 md:hidden">
+        <span class="text-sm font-bold text-slate-900">Kanzlei-CRM</span>
+        <div class="flex gap-1">
+          <button type="button" data-tab="inquiries" class="tab-btn-m rounded-lg bg-blue-100 px-3 py-1.5 text-xs font-semibold text-blue-900">Anfragen</button>
+          <button type="button" data-tab="settings" class="tab-btn-m rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600">Setup</button>
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-auto bg-gradient-to-b from-slate-50 to-slate-100/80 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+        <section id="panel-inquiries" class="tab-panel">
+          <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Anfragen-Pipeline</h2>
+              <p class="mt-1 max-w-2xl text-sm text-slate-600">Eingehende Leads, Eingangsbestätigung und einmaliger Rechnungsversand pro Vorgang.</p>
+            </div>
+          </div>
+          <div id="inquiries-list" class="space-y-4"></div>
+        </section>
+
+        <section id="panel-settings" class="tab-panel hidden max-w-4xl">
+          <div class="mb-6">
+            <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Einstellungen</h2>
+            <p class="mt-1 text-sm text-slate-600">SMTP, Stammdaten, Bank und E-Mail-Vorlagen. Unten speichern.</p>
+          </div>
+          <form id="settings-form" class="space-y-6">
+            <!-- SMTP klappbar, Standard zu -->
+            <details class="collapsible-panel overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+              <summary class="flex cursor-pointer items-center justify-between gap-3 px-5 py-4 transition hover:bg-slate-50">
+                <span class="flex items-center gap-3 text-sm font-semibold text-slate-800">
+                  <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600" aria-hidden="true">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" /></svg>
+                  </span>
+                  SMTP &amp; Versand
+                </span>
+                <svg class="chev h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+              </summary>
+              <div class="space-y-4 border-t border-slate-100 px-5 py-5">
+                <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/80 p-4">
+                  <label class="text-xs font-medium text-slate-600">Schnelleingabe <span class="font-normal text-slate-500">(<code class="rounded bg-white px-1">|</code> getrennt)</span></label>
+                  <p class="mt-1 text-xs text-slate-500">Host · Port · Benutzer · Passwort</p>
+                  <div class="mt-2 flex flex-wrap gap-2">
+                    <input type="text" id="smtp_quick_line" class="min-w-[200px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-mono" placeholder="mail.example.com | 587 | user@example.com | …" autocomplete="off" spellcheck="false" />
+                    <button type="button" id="btn-smtp-quick-apply" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Übernehmen</button>
+                  </div>
+                  <p id="smtp-quick-msg" class="mt-2 text-xs text-slate-500"></p>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div class="sm:col-span-2">
+                    <label class="text-xs font-medium text-slate-500">Host</label>
+                    <input name="smtp_host" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label class="text-xs font-medium text-slate-500">Port</label>
+                    <input name="smtp_port" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
+                  <div class="flex items-end pb-2">
+                    <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                      <input type="checkbox" name="smtp_secure" class="rounded border-slate-300 text-blue-600" /> TLS/SSL (z. B. 465)
+                    </label>
+                  </div>
+                  <div>
+                    <label class="text-xs font-medium text-slate-500">Benutzer</label>
+                    <input name="smtp_user" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" autocomplete="off" />
+                  </div>
+                  <div>
+                    <label class="text-xs font-medium text-slate-500">Passwort <span id="smtp-pass-hint" class="font-normal text-slate-400"></span></label>
+                    <input type="password" name="smtp_pass" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="Leer = unverändert" autocomplete="new-password" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="text-xs font-medium text-slate-500">Absendername (optional)</label>
+                    <input name="smtp_from_name" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="Kanzlei …" autocomplete="off" />
+                  </div>
+                  <p class="sm:col-span-2 text-xs text-slate-500">Absender-Adresse = SMTP-Benutzer.</p>
+                  <div class="sm:col-span-2">
+                    <label class="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
+                      <input type="checkbox" name="smtp_disable_ssl_verify" class="mt-1 rounded border-slate-300 text-blue-600" />
+                      <span>SSL-Zertifikat nicht prüfen <span class="text-slate-500">(nur Tests)</span></span>
+                    </label>
+                  </div>
+                  <div class="sm:col-span-2 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
+                    <div class="min-w-[180px] flex-1">
+                      <label class="text-xs font-medium text-slate-500">Test-E-Mail</label>
+                      <input type="email" name="smtp_test_email" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" placeholder="Leer = Firmen-E-Mail" autocomplete="off" />
+                    </div>
+                    <button type="button" id="btn-smtp-test" class="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-900 hover:bg-blue-100">
+                      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" /></svg>
+                      Test
+                    </button>
+                    <span id="smtp-test-msg" class="text-sm text-slate-600"></span>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <fieldset class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+              <legend class="flex items-center gap-2 px-1 text-sm font-bold text-slate-800">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600" aria-hidden="true">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" /></svg>
+                </span>
+                Firma
+              </legend>
+              <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                  <label class="text-xs font-medium text-slate-500">Firmenname</label>
+                  <input name="co_name" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="text-xs font-medium text-slate-500">Straße</label>
+                  <input name="co_street" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-slate-500">PLZ</label>
+                  <input name="co_zip" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-slate-500">Ort</label>
+                  <input name="co_city" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-slate-500">E-Mail</label>
+                  <input name="co_email" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-slate-500">Telefon</label>
+                  <input name="co_phone" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-slate-500">Steuernummer</label>
+                  <input name="co_tax" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-slate-500">USt-IdNr.</label>
+                  <input name="co_vat" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+              <legend class="flex items-center gap-2 px-1 text-sm font-bold text-slate-800">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700" aria-hidden="true">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m0-1.5H21" /></svg>
+                </span>
+                Bankverbindung
+              </legend>
+              <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                  <label class="text-xs font-medium text-slate-500">Kontoinhaber</label>
+                  <input name="bank_holder" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="text-xs font-medium text-slate-500">IBAN</label>
+                  <input name="bank_iban" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-mono" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-slate-500">BIC</label>
+                  <input name="bank_bic" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-mono" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-slate-500">Bank</label>
+                  <input name="bank_name" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+              </div>
+            </fieldset>
+
+            <details class="collapsible-panel overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+              <summary class="flex cursor-pointer items-center justify-between gap-3 px-5 py-4 transition hover:bg-slate-50">
+                <span class="flex items-center gap-3 text-sm font-semibold text-slate-800">
+                  <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 text-violet-700" aria-hidden="true">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>
+                  </span>
+                  E-Mail-Texte &amp; Rechnungsnummer
+                </span>
+                <svg class="chev h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+              </summary>
+              <div class="space-y-4 border-t border-slate-100 px-5 py-5">
+                <div>
+                  <label class="text-xs font-medium text-slate-500">Betreff Bestätigung</label>
+                  <input name="subj_conf" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-slate-500">HTML Bestätigung</label>
+                  <textarea name="html_conf" rows="5" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 font-mono text-xs"></textarea>
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-slate-500">Betreff Rechnung</label>
+                  <input name="subj_inv" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-slate-500">HTML Rechnung</label>
+                  <textarea name="html_inv" rows="5" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 font-mono text-xs"></textarea>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label class="text-xs font-medium text-slate-500">Rechnungs-Präfix</label>
+                    <input name="inv_prefix" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label class="text-xs font-medium text-slate-500">Nächste Nr.</label>
+                    <input name="inv_next" type="number" min="1" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/20 transition hover:bg-slate-800">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                Speichern
+              </button>
+              <span id="settings-msg" class="text-sm text-emerald-700"></span>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="modal-inv" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xl">
+      <div class="flex items-start gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600" aria-hidden="true">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125m17.25 0c0 .621-.504 1.125-1.125 1.125M3.375 20.25h17.25m0 0c.621 0 1.125-.504 1.125-1.125M3.375 20.25c0 .621.504 1.125 1.125 1.125M3.375 20.25l3.583 3.583m0 0L12 21.75m-4.992-1.992L12 21.75" /></svg>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h2 class="text-lg font-bold text-slate-900">Rechnung versenden</h2>
+          <p class="mt-1 text-sm text-slate-600">Empfänger: <span id="modal-email" class="font-medium text-slate-900"></span></p>
+        </div>
+      </div>
+      <input type="hidden" id="modal-id" />
+      <label class="mt-5 block text-sm font-medium text-slate-700">Rechnungsbetrag brutto <span class="font-normal text-slate-500">(Vorschlag aus Anfrage; Cent mit Komma)</span></label>
+      <div class="relative mt-1">
+        <input id="modal-total" type="text" inputmode="decimal" autocomplete="off" class="w-full rounded-xl border border-slate-200 py-2.5 pl-3 pr-16 text-sm outline-none ring-blue-500/20 focus:border-blue-500 focus:ring-4" placeholder="z. B. 1.234,56" />
+        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">EUR</span>
+      </div>
+      <p class="mt-1 text-xs text-slate-500">Tausendertrennzeichen wird automatisch gesetzt. Beim Versand wird „EUR“ angehängt.</p>
+      <label class="mt-4 block text-sm font-medium text-slate-700">Zusatz / Zahlungsziel (optional)</label>
+      <textarea id="modal-note" rows="3" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none ring-blue-500/20 focus:border-blue-500 focus:ring-4"></textarea>
+      <div class="mt-6 flex justify-end gap-2">
+        <button type="button" id="modal-cancel" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Abbrechen</button>
+        <button type="button" id="modal-send" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" /></svg>
+          Senden
+        </button>
+      </div>
+      <p id="modal-err" class="mt-3 hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var path = window.location.pathname;
+      if (/[^/]+\.html?$/i.test(path)) {
+        path = path.replace(/[^/]+\.html?$/i, "");
+      }
+      if (!path.endsWith("/")) {
+        path += "/";
+      }
+      var API_ROOT = path;
+
+      var authBox = document.getElementById("app-auth");
+      var mainBox = document.getElementById("app-main");
+      var formSetup = document.getElementById("form-setup");
+      var formLogin = document.getElementById("form-login");
+      var authHint = document.getElementById("auth-hint");
+      var authErr = document.getElementById("auth-err");
+
+      function api(path, opts) {
+        opts = opts || {};
+        var url = /^https?:\/\//i.test(path) ? path : API_ROOT + String(path).replace(/^\//, "");
+        opts.credentials = "include";
+        opts.headers = opts.headers || {};
+        if (opts.body && typeof opts.body === "object" && !(opts.body instanceof FormData)) {
+          opts.headers["Content-Type"] = "application/json";
+          opts.body = JSON.stringify(opts.body);
+        }
+        return fetch(url, opts);
+      }
+
+      function showAuthError(t) {
+        authErr.textContent = t || "";
+        authErr.classList.toggle("hidden", !t);
+      }
+
+      function setTab(tab) {
+        document.querySelectorAll(".tab-btn").forEach(function (b) {
+          var is = b.getAttribute("data-tab") === tab;
+          b.classList.toggle("bg-blue-600/15", is);
+          b.classList.toggle("text-white", is);
+          b.classList.toggle("font-semibold", is);
+          b.classList.toggle("ring-1", is);
+          b.classList.toggle("ring-blue-500/30", is);
+          b.classList.toggle("font-medium", !is);
+          b.classList.toggle("text-slate-400", !is);
+        });
+        document.querySelectorAll(".tab-btn-m").forEach(function (b) {
+          var is = b.getAttribute("data-tab") === tab;
+          b.classList.toggle("bg-blue-100", is);
+          b.classList.toggle("font-semibold", is);
+          b.classList.toggle("text-blue-900", is);
+          b.classList.toggle("font-medium", !is);
+          b.classList.toggle("text-slate-600", !is);
+        });
+        document.getElementById("panel-inquiries").classList.toggle("hidden", tab !== "inquiries");
+        document.getElementById("panel-settings").classList.toggle("hidden", tab !== "settings");
+      }
+
+      /** Rohzahl aus deutschem Format (1.234,56 → 1234.56) */
+      function parseGermanAmount(str) {
+        if (!str || !String(str).trim()) return null;
+        var s = String(str).trim().replace(/\s/g, "");
+        if (!s) return null;
+        s = s.replace(/\./g, "").replace(",", ".");
+        var n = parseFloat(s);
+        return isFinite(n) ? n : null;
+      }
+
+      /** Tausender mit Punkt, optional ,xx Cent */
+      function formatGermanAmountInput(raw) {
+        var s = String(raw || "").replace(/[^\d,]/g, "");
+        var comma = s.indexOf(",");
+        var intPart = comma >= 0 ? s.slice(0, comma) : s;
+        var decPart = comma >= 0 ? s.slice(comma + 1).replace(/,/g, "").slice(0, 2) : "";
+        intPart = intPart.replace(/^0+(\d)/, "$1");
+        if (!intPart && !decPart) return "";
+        var withDots = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        if (comma >= 0) return withDots + "," + decPart;
+        return withDots;
+      }
+
+      /** Für API & Mail: „1.234,56 EUR“ */
+      function amountToEurString(str) {
+        var n = parseGermanAmount(str);
+        if (n === null) return "";
+        var fixed = n.toFixed(2);
+        var parts = fixed.split(".");
+        var intFmt = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return intFmt + "," + parts[1] + " EUR";
+      }
+
+      function normalizeAmountRaw(s) {
+        var t = String(s || "").replace(/[^\d,]/g, "");
+        var i = t.indexOf(",");
+        if (i === -1) return t;
+        return t.slice(0, i + 1) + t.slice(i + 1).replace(/,/g, "");
+      }
+
+      var modalTotalEl = document.getElementById("modal-total");
+      modalTotalEl.addEventListener("input", function () {
+        modalTotalEl.value = formatGermanAmountInput(normalizeAmountRaw(modalTotalEl.value));
+      });
+
+      async function refreshAuth() {
+        var r = await api("api/auth-status.php");
+        var s = await r.json();
+        showAuthError("");
+        if (s.loggedIn) {
+          authBox.classList.add("hidden");
+          mainBox.classList.remove("hidden");
+          loadInquiries();
+          loadSettingsForm();
+          return;
+        }
+        authBox.classList.remove("hidden");
+        mainBox.classList.add("hidden");
+        if (s.needsSetup) {
+          authHint.textContent = "Legen Sie ein Admin-Passwort fest.";
+          formSetup.classList.remove("hidden");
+          formLogin.classList.add("hidden");
+        } else {
+          authHint.textContent = s.canUseBootPassword
+            ? "Melden Sie sich an. Optional: ADMIN_BOOT_PASSWORD in .env beim ersten Mal."
+            : "Melden Sie sich mit Ihrem Passwort an.";
+          formSetup.classList.add("hidden");
+          formLogin.classList.remove("hidden");
+        }
+      }
+
+      formSetup.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var p = document.getElementById("setup-pass").value;
+        var r = await api("api/auth-setup.php", { method: "POST", body: { password: p } });
+        var d = await r.json().catch(function () { return {}; });
+        if (!r.ok) return showAuthError(d.error || "Fehler");
+        refreshAuth();
+      });
+
+      formLogin.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var p = document.getElementById("login-pass").value;
+        var r = await api("api/auth-login.php", { method: "POST", body: { password: p } });
+        var d = await r.json().catch(function () { return {}; });
+        if (!r.ok) return showAuthError(d.error || "Fehler");
+        refreshAuth();
+      });
+
+      document.getElementById("btn-logout").addEventListener("click", async function () {
+        await api("api/auth-logout.php", { method: "POST" });
+        refreshAuth();
+      });
+
+      document.querySelectorAll(".tab-btn, .tab-btn-m").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setTab(btn.getAttribute("data-tab"));
+        });
+      });
+
+      var inquiriesById = {};
+
+      function numberToGermanDecimal(n) {
+        if (!isFinite(n)) return "—";
+        var fixed = n.toFixed(2);
+        var parts = fixed.split(".");
+        var intFmt = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return intFmt + "," + parts[1];
+      }
+
+      function sumLineTotalsFromItems(items) {
+        if (!items || !items.length) return null;
+        var sum = 0;
+        var any = false;
+        items.forEach(function (it) {
+          var lt = it.lineTotal;
+          if (lt != null && lt !== "" && isFinite(Number(lt))) {
+            sum += Number(lt);
+            any = true;
+            return;
+          }
+          var up = it.unitPrice;
+          var q = parseInt(it.qty, 10) || 0;
+          if (up != null && up !== "" && isFinite(Number(up)) && Number(up) > 0 && q > 0) {
+            sum += Number(up) * q;
+            any = true;
+          }
+        });
+        return any ? Math.round(sum * 100) / 100 : null;
+      }
+
+      /** Bruttogesamtsumme: aus gespeicherten Formular-Totals, sonst Netto-Summe × 1,19 (MwSt.). */
+      function bruttoGesamtFromRow(row) {
+        var t = row.form && row.form.totals;
+        if (t && t.brutto != null && isFinite(Number(t.brutto)) && Number(t.brutto) > 0) {
+          return Math.round(Number(t.brutto) * 100) / 100;
+        }
+        var net = sumLineTotalsFromItems(row.items || []);
+        if (net != null && net > 0) {
+          return Math.round(net * 1.19 * 100) / 100;
+        }
+        return null;
+      }
+
+      function esc(s) {
+        if (s == null) return "";
+        var d = document.createElement("div");
+        d.textContent = s;
+        return d.innerHTML;
+      }
+      function escAttr(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      }
+
+      var FORM_FIELD_LABELS = {
+        firma: "Firma / Unternehmen",
+        rechtsform: "Rechtsform",
+        ustid: "USt-IdNr.",
+        hrb: "Handelsregister-Nr.",
+        strasse: "Straße",
+        hausnr: "Hausnummer",
+        plz: "PLZ",
+        ort: "Ort",
+        land: "Land",
+        anrede: "Anrede",
+        vorname: "Vorname",
+        nachname: "Nachname",
+        position: "Position / Funktion",
+        email: "E-Mail",
+        telefon: "Telefon",
+        versand: "Abholung / Lieferung",
+        "liefer-firma": "Lieferung: Firma / Empfänger",
+        "liefer-strasse": "Lieferung: Straße",
+        "liefer-hausnr": "Lieferung: Hausnummer",
+        "liefer-plz": "Lieferung: PLZ",
+        "liefer-ort": "Lieferung: Ort",
+        "liefer-land": "Lieferung: Land",
+        nachricht: "Ihre Nachricht",
+        consent: "Datenschutz-Zustimmung",
+        "consent-agb": "AGB / Unternehmerstatus",
+      };
+
+      function versandLabel(v) {
+        if (v === "abholung") return "Selbstabholung am Lagerstandort";
+        if (v === "liefer-rechnung") return "Lieferung an Rechnungsadresse";
+        if (v === "liefer-abweichend") return "Lieferung an abweichende Adresse";
+        return v || "—";
+      }
+
+      function buildInquiryFormPanel(row) {
+        var form = row.form || {};
+        var fields = form.fields;
+        if (!fields || typeof fields !== "object") fields = {};
+        var totals = form.totals;
+        if (!totals || typeof totals !== "object") totals = {};
+        var parts = [];
+        Object.keys(fields).forEach(function (k) {
+          var v = fields[k];
+          if (v === undefined || v === null) return;
+          var disp = String(v).trim();
+          if (disp === "") return;
+          if (disp === "on") disp = "ja";
+          if (k === "versand") disp = versandLabel(disp);
+          var lab = FORM_FIELD_LABELS[k] || k;
+          parts.push(
+            "<div class='grid gap-1 border-b border-slate-100 py-2 sm:grid-cols-3 sm:gap-2'><dt class='text-xs font-semibold uppercase tracking-wide text-slate-400'>" +
+              esc(lab) +
+              "</dt><dd class='text-sm text-slate-800 sm:col-span-2'>" +
+              esc(disp) +
+              "</dd></div>"
+          );
+        });
+        if (totals.positions != null && isFinite(Number(totals.positions))) {
+          parts.push(
+            "<div class='grid gap-1 border-b border-slate-100 py-2 sm:grid-cols-3 sm:gap-2'><dt class='text-xs font-semibold uppercase tracking-wide text-slate-400'>Positionen</dt><dd class='text-sm font-medium text-slate-900 sm:col-span-2'>" +
+              esc(String(totals.positions)) +
+              "</dd></div>"
+          );
+        }
+        if (totals.qtyTotal != null && isFinite(Number(totals.qtyTotal))) {
+          parts.push(
+            "<div class='grid gap-1 border-b border-slate-100 py-2 sm:grid-cols-3 sm:gap-2'><dt class='text-xs font-semibold uppercase tracking-wide text-slate-400'>Stück gesamt</dt><dd class='text-sm font-medium text-slate-900 sm:col-span-2'>" +
+              esc(String(totals.qtyTotal)) +
+              "</dd></div>"
+          );
+        }
+        if (totals.brutto != null && isFinite(Number(totals.brutto))) {
+          parts.push(
+            "<div class='grid gap-1 border-b border-slate-100 py-2 sm:grid-cols-3 sm:gap-2'><dt class='text-xs font-semibold uppercase tracking-wide text-slate-400'>Brutto</dt><dd class='text-sm font-medium text-slate-900 sm:col-span-2'>" +
+              esc(numberToGermanDecimal(Number(totals.brutto)) + " €") +
+              "</dd></div>"
+          );
+        }
+        if (!parts.length) return "";
+        return (
+          "<details class='group mt-3 rounded-xl border border-slate-200 bg-slate-50/90 open:bg-slate-50'>" +
+          "<summary class='flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-slate-700 outline-none [&::-webkit-details-marker]:hidden'>" +
+          "<span>Formular &amp; Warenkorb-Summen</span><span class='chev text-slate-400 transition group-open:rotate-180' aria-hidden='true'>▼</span></summary>" +
+          "<div class='border-t border-slate-200 px-4 pb-4 pt-0'>" +
+          parts.join("") +
+          "</div></details>"
+        );
+      }
+
+      async function loadInquiries() {
+        var r = await api("api/admin-inquiries.php");
+        if (r.status === 401) return refreshAuth();
+        var list = await r.json();
+        inquiriesById = {};
+        list.forEach(function (row) {
+          inquiriesById[row.id] = row;
+        });
+        var el = document.getElementById("inquiries-list");
+        el.innerHTML = "";
+        if (!list.length) {
+          el.innerHTML =
+            "<div class='rounded-2xl border border-dashed border-slate-200 bg-white/80 px-6 py-12 text-center'>" +
+            "<p class='text-sm font-medium text-slate-600'>Keine Anfragen</p><p class='mt-1 text-xs text-slate-500'>Neue Leads erscheinen hier nach Formularversand.</p></div>";
+          return;
+        }
+        list.forEach(function (row) {
+          var card = document.createElement("div");
+          card.className = "overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:shadow-md";
+          var itemsRows = (row.items || [])
+            .map(function (it) {
+              var qty = parseInt(it.qty, 10) || 0;
+              var upNum = it.unitPrice != null && it.unitPrice !== "" ? Number(it.unitPrice) : NaN;
+              var ltNum = it.lineTotal != null && it.lineTotal !== "" ? Number(it.lineTotal) : NaN;
+              var upCell = "—";
+              var ltCell = "—";
+              if (isFinite(ltNum) && ltNum > 0) {
+                ltCell = numberToGermanDecimal(ltNum) + " €";
+                if (isFinite(upNum) && upNum > 0) {
+                  upCell = numberToGermanDecimal(upNum) + " €";
+                } else if (qty > 0) {
+                  upCell = numberToGermanDecimal(ltNum / qty) + " €";
+                }
+              } else if (isFinite(upNum) && upNum > 0 && qty > 0) {
+                upCell = numberToGermanDecimal(upNum) + " €";
+                ltCell = numberToGermanDecimal(upNum * qty) + " €";
+              }
+              return (
+                "<tr class='border-b border-slate-50 last:border-0'>" +
+                "<td class='px-4 py-2 text-sm text-slate-800'>" +
+                esc(it.article) +
+                (it.productId ? "<span class='ml-2 text-xs text-slate-400'>(" + esc(String(it.productId)) + ")</span>" : "") +
+                "</td>" +
+                "<td class='px-4 py-2 text-right text-sm tabular-nums text-slate-600'>" +
+                esc(String(it.qty)) +
+                "</td>" +
+                "<td class='px-4 py-2 text-right text-sm tabular-nums text-slate-600'>" +
+                esc(upCell) +
+                "</td>" +
+                "<td class='px-4 py-2 text-right text-sm font-medium tabular-nums text-slate-800'>" +
+                esc(ltCell) +
+                "</td></tr>"
+              );
+            })
+            .join("");
+          var bruttoGesamt = bruttoGesamtFromRow(row);
+          var bruttoHead =
+            bruttoGesamt != null
+              ? "<div class='border-b border-slate-100 bg-white px-5 py-4'><p class='text-xs font-semibold uppercase tracking-wide text-slate-500'>Bruttogesamtsumme</p><p class='mt-1 text-2xl font-bold tabular-nums tracking-tight text-slate-900'>" +
+                esc(numberToGermanDecimal(bruttoGesamt) + " €") +
+                "</p></div>"
+              : "<div class='border-b border-slate-100 bg-white px-5 py-4'><p class='text-xs font-semibold uppercase tracking-wide text-slate-500'>Bruttogesamtsumme</p><p class='mt-1 text-lg text-slate-500'>—</p></div>";
+          var posCount = (row.items || []).length;
+          var itemsDetails =
+            "<details class='group border-b border-slate-100 last:border-b-0'>" +
+            "<summary class='flex cursor-pointer list-none items-center justify-between gap-2 px-5 py-3 text-sm font-semibold text-slate-700 outline-none marker:content-none [&::-webkit-details-marker]:hidden hover:bg-slate-50/80'>" +
+            "<span>Artikel &amp; Positionen" +
+            (posCount ? " <span class='font-normal text-slate-500'>(" + esc(String(posCount)) + ")</span>" : "") +
+            "</span><span class='chev text-slate-400 transition group-open:rotate-180' aria-hidden='true'>▼</span></summary>" +
+            "<div class='border-t border-slate-100 px-5 pb-4 pt-1'>" +
+            "<table class='w-full text-sm'><thead><tr class='text-left text-xs font-semibold uppercase tracking-wide text-slate-400'><th class='pb-2'>Artikel</th><th class='pb-2 text-right'>Menge</th><th class='pb-2 text-right'>Einzelpreis</th><th class='pb-2 text-right'>Zeile</th></tr></thead><tbody>" +
+            itemsRows +
+            "</tbody></table></div></details>";
+          var statusConf = row.confirmation_sent
+            ? "<span class='inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800'><svg class='h-3.5 w-3.5' fill='none' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24'><path stroke-linecap='round' stroke-linejoin='round' d='M4.5 12.75l6 6 9-13.5'/></svg>Bestätigung</span>"
+            : "<span class='inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800'><svg class='h-3.5 w-3.5' fill='none' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24'><path stroke-linecap='round' stroke-linejoin='round' d='M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126z'/></svg>Mail offen</span>";
+          var statusInv = row.invoice_sent
+            ? "<span class='inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700'>Rechnung " + esc(row.invoice_number || "") + "</span>"
+            : "<span class='inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-800'>Rechnung offen</span>";
+          var formPanel = buildInquiryFormPanel(row);
+
+          card.innerHTML =
+            "<div class='flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 bg-slate-50/50 px-5 py-4'>" +
+            "<div class='flex min-w-0 gap-3'>" +
+            "<div class='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-slate-500 ring-1 ring-slate-200' aria-hidden='true'><svg class='h-5 w-5' fill='none' stroke='currentColor' stroke-width='1.5' viewBox='0 0 24 24'><path stroke-linecap='round' stroke-linejoin='round' d='M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z' /></svg></div>" +
+            "<div class='min-w-0'>" +
+            "<p class='truncate font-semibold text-slate-900'>" + esc(row.company) + "</p>" +
+            "<p class='mt-0.5 truncate text-sm text-slate-600'>" + esc(row.email) + "</p>" +
+            "<p class='mt-1 text-xs text-slate-400'>" + esc(row.phone || "—") + " · " + esc(row.created_at) + "</p></div></div>" +
+            "<div class='flex flex-wrap items-center gap-2'>" + statusConf + statusInv + "</div></div>" +
+            (row.confirmation_error ? "<p class='mx-5 mt-3 text-xs text-red-600'>" + esc(row.confirmation_error) + "</p>" : "") +
+            (row.invoice_error ? "<p class='mx-5 mt-1 text-xs text-red-600'>" + esc(row.invoice_error) + "</p>" : "") +
+            bruttoHead +
+            itemsDetails +
+            "<div class='px-5 py-3'>" +
+            formPanel +
+            "<div class='mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4'>" +
+            (row.invoice_sent
+              ? "<span class='text-sm text-slate-500'>Rechnung versendet.</span>"
+              : "<button type='button' class='btn-inv inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800' data-id='" +
+                row.id +
+                "' data-email='" +
+                escAttr(row.email) +
+                "'><svg class='h-4 w-4' fill='none' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24'><path stroke-linecap='round' stroke-linejoin='round' d='M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5'/></svg>Rechnung</button>") +
+            "<button type='button' class='btn-del-inquiry inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50' data-id='" +
+            row.id +
+            "'><svg class='h-4 w-4' fill='none' stroke='currentColor' stroke-width='1.5' viewBox='0 0 24 24'><path stroke-linecap='round' stroke-linejoin='round' d='M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0'/></svg>Löschen</button>" +
+            "</div></div>";
+          el.appendChild(card);
+        });
+        el.querySelectorAll(".btn-inv").forEach(function (b) {
+          b.addEventListener("click", function () {
+            openModal(parseInt(b.getAttribute("data-id"), 10), b.getAttribute("data-email"));
+          });
+        });
+        el.querySelectorAll(".btn-del-inquiry").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var id = parseInt(b.getAttribute("data-id"), 10);
+            if (!id || !confirm("Diese Anfrage endgültig löschen?")) return;
+            var r = await api("api/admin-inquiry-delete.php", { method: "POST", body: { id: id } });
+            if (r.status === 401) return refreshAuth();
+            var d = await r.json().catch(function () { return {}; });
+            if (!r.ok) {
+              alert(d.error || "Löschen fehlgeschlagen.");
+              return;
+            }
+            loadInquiries();
+          });
+        });
+      }
+
+      var modal = document.getElementById("modal-inv");
+      function openModal(id, email) {
+        document.getElementById("modal-id").value = id;
+        document.getElementById("modal-email").textContent = email;
+        var invRow = inquiriesById[id];
+        var bruttoM = invRow ? bruttoGesamtFromRow(invRow) : null;
+        modalTotalEl.value = bruttoM != null ? numberToGermanDecimal(bruttoM) : "";
+        document.getElementById("modal-note").value = "";
+        document.getElementById("modal-err").classList.add("hidden");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(function () { modalTotalEl.focus(); }, 50);
+      }
+      document.getElementById("modal-cancel").addEventListener("click", function () {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      });
+      document.getElementById("modal-send").addEventListener("click", async function () {
+        var err = document.getElementById("modal-err");
+        err.classList.add("hidden");
+        var rawAmount = modalTotalEl.value.trim();
+        var totalAmount = rawAmount ? amountToEurString(rawAmount) : "";
+        var r = await api("api/admin-invoice-send.php", {
+          method: "POST",
+          body: {
+            id: parseInt(document.getElementById("modal-id").value, 10),
+            totalAmount: totalAmount,
+            note: document.getElementById("modal-note").value.trim(),
+          },
+        });
+        var d = await r.json().catch(function () { return {}; });
+        if (!r.ok) {
+          err.textContent = d.error || "Fehler";
+          err.classList.remove("hidden");
+          return;
+        }
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        loadInquiries();
+      });
+
+      async function loadSettingsForm() {
+        var r = await api("api/admin-settings-get.php");
+        if (r.status === 401) return;
+        var s = await r.json();
+        var f = document.getElementById("settings-form");
+        f.smtp_host.value = s.smtp.host || "";
+        f.smtp_port.value = s.smtp.port || "587";
+        f.smtp_secure.checked = !!s.smtp.secure;
+        f.smtp_user.value = s.smtp.user || "";
+        f.smtp_pass.value = "";
+        f.smtp_from_name.value = s.smtp.fromName || "";
+        f.smtp_disable_ssl_verify.checked = !!s.smtp.disableSslVerify;
+        document.getElementById("smtp-pass-hint").textContent = s.smtp.passIsSet ? "(gespeichert)" : "(noch keins)";
+        document.getElementById("smtp-test-msg").textContent = "";
+        var q = document.getElementById("smtp_quick_line");
+        if (q) q.value = "";
+        var sqm = document.getElementById("smtp-quick-msg");
+        if (sqm) sqm.textContent = "";
+        f.co_name.value = s.company.name || "";
+        f.co_street.value = s.company.street || "";
+        f.co_zip.value = s.company.zip || "";
+        f.co_city.value = s.company.city || "";
+        f.co_email.value = s.company.email || "";
+        f.co_phone.value = s.company.phone || "";
+        f.co_tax.value = s.company.taxId || "";
+        f.co_vat.value = s.company.vatId || "";
+        f.bank_holder.value = s.bank.accountHolder || "";
+        f.bank_iban.value = s.bank.iban || "";
+        f.bank_bic.value = s.bank.bic || "";
+        f.bank_name.value = s.bank.bankName || "";
+        f.subj_conf.value = s.confirmationSubject || "";
+        f.html_conf.value = s.confirmationBodyHtml || "";
+        f.subj_inv.value = s.invoiceSubject || "";
+        f.html_inv.value = s.invoiceIntroHtml || "";
+        f.inv_prefix.value = s.invoicePrefix || "RE";
+        f.inv_next.value = s.invoiceNextNumber || 1;
+      }
+
+      document.getElementById("settings-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var f = e.target;
+        var body = {
+          smtp: {
+            host: f.smtp_host.value.trim(),
+            port: f.smtp_port.value.trim(),
+            secure: f.smtp_secure.checked,
+            user: f.smtp_user.value.trim(),
+            pass: f.smtp_pass.value,
+            fromName: f.smtp_from_name.value.trim(),
+            disableSslVerify: f.smtp_disable_ssl_verify.checked,
+          },
+          company: {
+            name: f.co_name.value.trim(),
+            street: f.co_street.value.trim(),
+            zip: f.co_zip.value.trim(),
+            city: f.co_city.value.trim(),
+            email: f.co_email.value.trim(),
+            phone: f.co_phone.value.trim(),
+            taxId: f.co_tax.value.trim(),
+            vatId: f.co_vat.value.trim(),
+          },
+          bank: {
+            accountHolder: f.bank_holder.value.trim(),
+            iban: f.bank_iban.value.trim(),
+            bic: f.bank_bic.value.trim(),
+            bankName: f.bank_name.value.trim(),
+          },
+          confirmationSubject: f.subj_conf.value.trim(),
+          confirmationBodyHtml: f.html_conf.value,
+          invoiceSubject: f.subj_inv.value.trim(),
+          invoiceIntroHtml: f.html_inv.value,
+          invoicePrefix: f.inv_prefix.value.trim() || "RE",
+          invoiceNextNumber: parseInt(f.inv_next.value, 10) || 1,
+        };
+        var r = await api("api/admin-settings-save.php", { method: "POST", body: body });
+        var d = await r.json().catch(function () { return {}; });
+        var msg = document.getElementById("settings-msg");
+        if (!r.ok) {
+          msg.textContent = d.error || "Speichern fehlgeschlagen";
+          msg.classList.remove("text-emerald-700");
+          msg.classList.add("text-red-600");
+          return;
+        }
+        msg.textContent = "Gespeichert.";
+        msg.classList.add("text-emerald-700");
+        msg.classList.remove("text-red-600");
+        loadSettingsForm();
+      });
+
+      function applySmtpQuickLine() {
+        var lineEl = document.getElementById("smtp_quick_line");
+        var msg = document.getElementById("smtp-quick-msg");
+        var f = document.getElementById("settings-form");
+        if (!lineEl || !f) return;
+        if (msg) msg.classList.remove("text-amber-700", "text-emerald-700", "text-red-600");
+        var line = lineEl.value.trim();
+        if (!line) {
+          if (msg) msg.textContent = "Bitte eine Zeile einfügen.";
+          return;
+        }
+        var parts = line.split("|").map(function (s) { return s.trim(); });
+        var nonEmpty = parts.filter(function (p) { return p.length > 0; });
+        if (nonEmpty.length < 4) {
+          if (msg) {
+            msg.textContent = "Vier Teile durch | trennen.";
+            msg.classList.add("text-amber-700");
+          }
+          return;
+        }
+        var host = parts[0].trim();
+        var port = parts[1].trim();
+        var user = parts[2].trim();
+        var pass = parts.slice(3).join("|").trim();
+        if (!host || !port || !user) {
+          if (msg) {
+            msg.textContent = "Host, Port und Benutzer dürfen nicht leer sein.";
+            msg.classList.add("text-amber-700");
+          }
+          return;
+        }
+        f.smtp_host.value = host;
+        f.smtp_port.value = port;
+        f.smtp_user.value = user;
+        f.smtp_pass.value = pass;
+        var pnum = parseInt(port, 10);
+        f.smtp_secure.checked = pnum === 465;
+        if (msg) {
+          msg.textContent = "Übernommen — speichern nicht vergessen.";
+          msg.classList.add("text-emerald-700");
+        }
+      }
+
+      document.getElementById("btn-smtp-quick-apply").addEventListener("click", applySmtpQuickLine);
+      document.getElementById("smtp_quick_line").addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          applySmtpQuickLine();
+        }
+      });
+
+      document.getElementById("btn-smtp-test").addEventListener("click", async function () {
+        var f = document.getElementById("settings-form");
+        var out = document.getElementById("smtp-test-msg");
+        out.textContent = "Sende…";
+        out.classList.remove("text-red-600", "text-emerald-700");
+        out.classList.add("text-slate-600");
+        var r = await api("api/admin-smtp-test.php", {
+          method: "POST",
+          body: {
+            testEmail: f.smtp_test_email.value.trim(),
+            smtp: {
+              host: f.smtp_host.value.trim(),
+              port: f.smtp_port.value.trim(),
+              secure: f.smtp_secure.checked,
+              user: f.smtp_user.value.trim(),
+              pass: f.smtp_pass.value,
+              fromName: f.smtp_from_name.value.trim(),
+              disableSslVerify: f.smtp_disable_ssl_verify.checked,
+            },
+          },
+        });
+        var d = await r.json().catch(function () { return {}; });
+        if (!r.ok) {
+          out.textContent = d.error || "Fehler";
+          out.classList.add("text-red-600");
+          out.classList.remove("text-slate-600", "text-emerald-700");
+          return;
+        }
+        out.textContent = d.message || "OK";
+        out.classList.add("text-emerald-700");
+        out.classList.remove("text-slate-600", "text-red-600");
+      });
+
+      setTab("inquiries");
+      refreshAuth();
+    })();
+  </script>
+</body>
+</html>

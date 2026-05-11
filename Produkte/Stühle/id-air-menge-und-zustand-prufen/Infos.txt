@@ -1,0 +1,17 @@
+Titel: Vitra ID Air schwarz
+Beschreibung:
+Hersteller: Vitra
+Modell: ID Air
+Sitzfläche: Stoffpolster schwarz
+Rückenlehne: Kunststoff schwarz
+Fußkreuz: Kunststoff schwarz
+
+Funktionen:
+- Sitzhöhe stufenlos verstellbar
+- Rückenlehne arretierbar
+- einstellbare Gegenkraft der Rückenlehne
+- Synchronmechanik
+- Sitztiefe einstellbar
+- höhen- und breitenverstellbare 2D-Armlehnen
+
+Preis: 318,50 €

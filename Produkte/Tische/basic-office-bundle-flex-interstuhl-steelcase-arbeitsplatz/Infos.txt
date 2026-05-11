@@ -1,0 +1,25 @@
+Titel: Basic-Office-Bundle: FLEX/Interstuhl/Steelcase Arbeitsplatz
+Beschreibung:
+Modernes und ergonomisches Komplett-Set für das (Home-)Office, bestehend aus einem elektrisch höhenverstellbaren Schreibtisch, einem ergonomischen Bürostuhl und einem praktischen Rollcontainer in schlichtem Weiß und Schwarz.
+
+Tisch: FLEX EHV-1 elektrisch höhenverstellbar [NEUWARE]
+
+Stuhl: Interstuhl Goal
+
+Rollcontainer: Steelcase Implicit
+
+Neupreis: ab 1.994€ inkl. MwSt.
+Unser regulärer Secondhand-Preis: ab 1.017€ inkl. MwSt.
+Im Bundle: ab 899€ inkl. MwSt.
+
+Preis:
+  Alle Varianten und Preise:
+  - 120x80cm weiß: 584,35 €
+  - 140x80cm weiß: 597,35 €
+  - 160x80cm weiß: 610,35 €
+  - 180x80cm weiß: 623,35 €
+  - 160x80cm weiß (schwarze Kante): 649,35 €
+  - 180x80cm weiß (schwarze Kante): 662,35 €
+  - 160x80cm schwarz: 649,35 €
+  - 180x80cm schwarz: 662,35 €
+  - 160x80cm lichtgrau: 584,35 €

@@ -1,0 +1,14 @@
+Titel: Vitra Meda Conference Chair
+Beschreibung:
+Hersteller: Vitra
+Modell: Meda Conference Chair
+Design: Alberto Meda
+Material: Polster, Netz
+Gestell: Aluminium
+Farbe: Schwarz
+
+Funktionen:
+- Widerstand der Rückenlehne einstellbar
+- Rückenlehne arretierbar
+
+Preis: 318,50 €
